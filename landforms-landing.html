@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>هبوط المستكشفة</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{
+  --sky1:#bfe6ff; --sky2:#eaf7ff; --ink:#1c2a35; --muted:#4f6170;
+  --ok:#1f9d55; --ok-l:#e3f7ea; --no:#d64545; --no-l:#fde8e8;
+  --gold:#f2b705; --silver:#a9b4bd; --teal:#14807a; --card:#ffffff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Arial,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:linear-gradient(var(--sky1),var(--sky2));overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+.app{min-height:100vh;display:flex;flex-direction:column;max-width:1200px;margin:0 auto;padding:12px 16px 16px;gap:10px}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.title{font-weight:700;font-size:clamp(18px,2.4vw,26px);margin-inline-end:auto}
+.icon-btn{min-width:48px;min-height:48px;border-radius:14px;border:2px solid #fff;background:rgba(255,255,255,.7);font-size:22px}
+.track{display:flex;gap:6px;align-items:center}
+.dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;background:#fff;border:3px solid #d7e6ef;color:var(--muted)}
+.dot.now{border-color:var(--teal);color:var(--teal);transform:scale(1.12)}
+.dot.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.dot.silver{background:var(--silver);border-color:var(--silver);color:#fff}
+
+/* stage */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;flex:1}
+.scene{position:relative;border-radius:24px;overflow:hidden;min-height:250px;background:#9fd3f5;box-shadow:0 6px 24px rgba(0,60,100,.15)}
+.scene svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.explorer{position:absolute;left:50%;width:120px;transform:translateX(-50%);transition:top 1.2s cubic-bezier(.4,1.4,.5,1)}
+.explorer svg{width:100%;height:auto;animation:sway 3s ease-in-out infinite;transform-origin:50% 0}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.place{position:absolute;bottom:12px;right:12px;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 16px;font-weight:700;font-size:clamp(15px,1.8vw,20px)}
+.alt{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.45);color:#fff;border-radius:12px;padding:4px 12px;font-size:15px}
+
+.side{display:flex;flex-direction:column;gap:10px}
+.panel{background:var(--card);border-radius:18px;padding:12px;box-shadow:0 4px 14px rgba(0,60,100,.08)}
+.panel h3{margin:0 0 8px;font-size:17px}
+.team{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:52px;margin:5px 0;border-radius:14px;border:2px solid #e4edf2;background:#f7fbfd;padding:6px 10px;font-size:16px;text-align:right}
+.team .stars{font-size:16px;letter-spacing:1px;white-space:nowrap}
+.team.pick{border-color:var(--gold);background:#fff8dd;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(242,183,5,.25)}}
+.hint-small{font-size:13px;color:var(--muted);margin:4px 0 0}
+
+/* question card */
+.qcard{background:var(--card);border-radius:22px;padding:16px 18px;box-shadow:0 6px 24px rgba(0,60,100,.12)}
+.q{font-size:clamp(22px,3.1vw,34px);font-weight:700;line-height:1.5;margin:0 0 12px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.opt{min-height:72px;border-radius:18px;border:3px solid #d5e4ec;background:#f8fcff;font-size:clamp(18px,2.3vw,26px);font-weight:700;padding:10px;display:flex;align-items:center;gap:10px;text-align:right;color:var(--ink)}
+.opt .k{flex:none;width:40px;height:40px;border-radius:12px;background:#e6f2f8;display:grid;place-items:center;font-size:20px}
+.opt.sel{border-color:var(--teal);background:#e6f6f5}
+.opt.right{border-color:var(--ok);background:var(--ok-l)}
+.opt.wrong{border-color:var(--no);background:var(--no-l)}
+.opt:disabled{cursor:default}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.goal{margin:12px 0 0;font-size:clamp(14px,1.6vw,18px);color:var(--muted)}
+.fb{margin-top:12px;border-radius:14px;padding:10px 14px;font-size:clamp(17px,2vw,22px);font-weight:700;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-l);color:#11643a}
+.fb.no{background:var(--no-l);color:#9b2121}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.btn{min-height:64px;border-radius:18px;border:none;padding:0 26px;font-size:22px;font-weight:700;background:var(--teal);color:#fff}
+.btn.alt2{background:#fff;color:var(--teal);border:3px solid var(--teal)}
+.btn[hidden]{display:none}
+.timer{font-size:20px;font-weight:700;color:var(--muted);margin-inline-start:auto}
+
+/* start/end */
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:10px}
+.hero h1{font-size:clamp(30px,5vw,56px);margin:0}
+.hero p{font-size:clamp(18px,2.4vw,26px);margin:0;color:var(--muted)}
+.stamps{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.stamp{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:700;font-size:14px;border:4px dashed;transform:rotate(-8deg);padding:6px;line-height:1.3}
+.stamp.gold{border-color:var(--gold);color:#9a7400;background:#fff8dd}
+.stamp.silver{border-color:var(--silver);color:#5d6a74;background:#f2f5f7}
+.keys{font-size:13px;color:var(--muted)}
+.hidden{display:none!important}
+
+@media (max-width:820px){
+  .stage{display:contents}
+  .top{order:0} .scene{order:1} .qcard{order:2} .side{order:3}
+  .keys{display:none}
+  .side{flex-direction:row;flex-wrap:wrap}
+  .side .panel{flex:1 1 260px}
+  .scene{min-height:220px}
+  .opts{grid-template-columns:1fr}
+  .opt{min-height:64px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="title">🪂 هبوط المستكشفة</div>
+    <div class="track" id="track" aria-label="المحطات"></div>
+    <button class="icon-btn" id="soundBtn" aria-label="الصوت" title="الصوت">🔊</button>
+  </div>
+
+  <div class="stage">
+    <div class="scene" id="scene" aria-hidden="true">
+      <svg class="bg" id="bg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice"></svg>
+      <div class="alt" id="alt">الارتفاع: عالٍ جدًا ☁️</div>
+      <div class="explorer" id="explorer" style="top:4%">
+        <svg viewBox="0 0 120 170">
+          <path d="M8 52 Q60 -14 112 52 Q98 44 86 52 Q73 42 60 52 Q47 42 34 52 Q22 44 8 52Z" fill="#ff7a59"/>
+          <path d="M34 52 Q47 42 60 52 Q73 42 86 52" fill="none" stroke="#fff" stroke-width="3"/>
+          <path d="M8 52 Q60 -14 112 52" fill="none" stroke="#e85d3c" stroke-width="2"/>
+          <line x1="12" y1="52" x2="52" y2="104" stroke="#555" stroke-width="1.6"/>
+          <line x1="108" y1="52" x2="68" y2="104" stroke="#555" stroke-width="1.6"/>
+          <line x1="60" y1="52" x2="60" y2="98" stroke="#555" stroke-width="1.6"/>
+          <!-- girl -->
+          <path d="M44 128 Q60 96 76 128 L80 160 L40 160Z" fill="#2f6fb3"/>
+          <circle cx="60" cy="106" r="15" fill="#6b4a8c"/>
+          <ellipse cx="60" cy="109" rx="10" ry="11" fill="#f3c9a5"/>
+          <circle cx="56" cy="108" r="1.6" fill="#333"/><circle cx="64" cy="108" r="1.6" fill="#333"/>
+          <path d="M56 113 Q60 116 64 113" stroke="#c0574a" stroke-width="1.6" fill="none"/>
+          <rect x="54" y="90" width="12" height="6" rx="2" fill="#f2b705"/>
+          <circle cx="60" cy="93" r="2.6" fill="#fff"/>
+          <path d="M44 130 L34 112" stroke="#f3c9a5" stroke-width="5" stroke-linecap="round"/>
+          <path d="M76 130 L86 112" stroke="#f3c9a5" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="place" id="place">فوق الغيوم</div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <h3>⭐ نجوم الفرق</h3>
+        <div id="teams"></div>
+        <p class="hint-small" id="teamHint">بعد الإجابة الصحيحة: انقري فريق الطالبة لتأخذ نجمة.</p>
+      </div>
+      <div class="panel keys">
+        اختصارات المعلمة: 1 · 2 · 3 للخيارات · Enter للتأكيد · N للتالي
+      </div>
+    </div>
+  </div>
+
+  <!-- start -->
+  <section class="qcard hero" id="startCard">
+    <h1>🪂 هبوط المستكشفة</h1>
+    <p>من فوق الغيوم… إلى الرياض! كل إجابة صحيحة تُنزل المستكشفة محطة.</p>
+    <div class="row"><button class="btn" id="startBtn">ابدئي الهبوط</button></div>
+  </section>
+
+  <!-- question -->
+  <section class="qcard hidden" id="qCard">
+    <p class="q" id="qText"></p>
+    <div class="opts" id="opts"></div>
+    <p class="goal" id="goal"></p>
+    <div class="fb" id="fb" role="status" aria-live="polite"></div>
+    <div class="row">
+      <button class="btn" id="confirmBtn" hidden>تأكيد ✔</button>
+      <button class="btn" id="nextBtn" hidden>اهبطي ⬇️</button>
+      <button class="btn alt2" id="timerBtn">⏱️ 30 ثانية</button>
+      <span class="timer" id="timer"></span>
+    </div>
+  </section>
+
+  <!-- end -->
+  <section class="qcard hero hidden" id="endCard">
+    <h1>هبطت المستكشفة في الرياض! 🎉</h1>
+    <p>أختام الرحلة:</p>
+    <div class="stamps" id="stamps"></div>
+    <p id="winner"></p>
+    <div class="row"><button class="btn alt2" id="againBtn">إعادة اللعبة</button></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  // ---- data (from 02-basira-slides.md ش36) ----
+  var TEAMS = ["🎧 بلاغ من المستكشفة","👁️ ألبوم الزوم","✍️ لافتة محطتي","🏃‍♀️ المرشدة الصغيرة"];
+  var Q = [
+    {place:"فوق الغيوم: الكوكب الأزرق", alt:"الارتفاع: عالٍ جدًا ☁️", stamp:"الكوكب الأزرق",
+     q:"من أي شيء يتكون سطح الأرض؟",
+     goal:"🎯 الهدف 1: تذكر قسمي سطح الأرض ونسبة كل منهما.",
+     opts:["يابسة 71٪ وماء 29٪","يابسة 29٪ وماء 71٪","يابسة 50٪ وماء 50٪"], ans:[1],
+     hints:["حاولي مرة أخرى: تذكّري لوحة المئة مربع… أيّ لون كان أكثر؟","","حاولي مرة أخرى: لو كانا متساويين لكان نصف الصورة أزرق ونصفها بني… هل كانت كذلك؟"],
+     ok:"صحيح! اليابسة 29٪ والماء 71٪ من سطح الأرض (ص118)."},
+    {place:"فوق المحيط الهادي", alt:"الارتفاع: فوق المحيطات 🌊", stamp:"المحيط الهادي",
+     q:"اختاري القارتين اللتين تطلان على المحيط الهادي:",
+     goal:"🎯 الهدف 2: تحدد القارات والمحيطات على خريطة العالم.",
+     opts:["آسيا","إفريقيا","أستراليا"], ans:[0,2], multi:true,
+     hints:["","حاولي مرة أخرى: إفريقيا بين المحيطين الأطلسي والهندي في خريطة ص119.",""],
+     part:"أحسنتِ! وبقيت قارة أخرى في الخيارات…",
+     ok:"صحيح! آسيا وأستراليا تطلان على المحيط الهادي (خريطة ص119)."},
+    {place:"فوق هضبة واسعة", alt:"الارتفاع: فوق اليابسة ⛰️", stamp:"الهضبة",
+     q:"أرض مرتفعة قليلًا وواسعة ومنبسطة، ما اسمها؟",
+     goal:"🎯 الهدف 3: تميّز بين أشكال سطح الأرض الطبيعية.",
+     opts:["جبل","هضبة","سهل"], ans:[1],
+     hints:["حاولي مرة أخرى: الجبل كتلة صخرية مرتفعة ولها قمة… هل في الوصف قمة؟","","حاولي مرة أخرى: السهل واسع ومنبسط… لكن هل هو مرتفع؟"],
+     ok:"صحيح! الهضبة أرض مرتفعة قليلًا وواسعة ومنبسطة (ص120). والرياض عليها!"},
+    {place:"فوق الساحل والوادي", alt:"الارتفاع: قريبة من الأرض 🏘️", stamp:"الساحل",
+     q:"لماذا يكثر السكان في المناطق الساحلية وقرب الأودية؟",
+     goal:"🎯 الهدف 4: تستنتج سبب زيادة السكان في أماكن وقلتهم في أخرى.",
+     opts:["لتوفر الماء","لأنها مرتفعة جدًا","لأنها قليلة النبات"], ans:[0],
+     hints:["","حاولي مرة أخرى: أعالي الجبال يقل فيها السكان (ص120)… فهل الارتفاع هو السبب؟","حاولي مرة أخرى: قلة النبات صفة الصحراء، والصحراء يقل فيها السكان."],
+     ok:"صحيح! يكثر السكان قرب الماء: في المناطق الساحلية وقرب الأودية ومنابع المياه (ص120)."},
+    {place:"قرب وادٍ تحت المطر", alt:"الارتفاع: الهبوط الآن 🌧️", stamp:"السلامة",
+     q:"نزل المطر وأنتِ في البر قرب وادٍ. ماذا تفعلين؟",
+     goal:"💚 الهدف القيمي: تحرص على سلامتها عند الأودية والصحاري.",
+     opts:["أعبر الوادي بسرعة","أبتعد عن الوادي وأنتظر","أتجول وحدي في الصحراء"], ans:[1],
+     hints:["حاولي مرة أخرى: الوادي تجري فيه مياه الأمطار… هل عبوره آمن الآن؟","","حاولي مرة أخرى: لا نتجول في الصحراء إلا مع رفقاء أو عند معرفة الطريق (ص122)."],
+     ok:"صحيح! واجبنا الابتعاد عن الأودية عند نزول المطر (للاطلاع ص122)."}
+  ];
+  var TOPS = ["4%","14%","26%","38%","48%","calc(76% - 160px)"];
+
+  // ---- state ----
+  var i=0, tries=0, sel=[], done=false, results=[], stars=[0,0,0,0], awaitingStar=false, sound=true, tId=null;
+  var $=function(id){return document.getElementById(id)};
+
+  // ---- sound (Web Audio, no files) ----
+  var ac=null;
+  function beep(freqs,dur){
+    if(!sound) return;
+    try{
+      ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+      freqs.forEach(function(f,k){
+        var o=ac.createOscillator(), g=ac.createGain();
+        o.type="sine"; o.frequency.value=f; o.connect(g); g.connect(ac.destination);
+        var t=ac.currentTime+k*dur;
+        g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.25,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+        o.start(t); o.stop(t+dur+.02);
+      });
+    }catch(e){}
+  }
+  var okSnd=function(){beep([523,659,784],.13)}, noSnd=function(){beep([300,220],.16)}, endSnd=function(){beep([523,659,784,1046],.18)}, ding=function(){beep([880,880,660],.22)};
+
+  // ---- scenes (simple SVG drawings) ----
+  var SCENES=[
+    '<rect width="800" height="450" fill="#1b2d55"/><g fill="#fff" opacity=".8"><circle cx="80" cy="60" r="2"/><circle cx="700" cy="90" r="2"/><circle cx="620" cy="30" r="1.5"/><circle cx="160" cy="140" r="1.5"/><circle cx="740" cy="200" r="2"/><circle cx="40" cy="260" r="1.5"/></g><circle cx="400" cy="330" r="190" fill="#2f8fd1"/><path d="M300 230 q40 -30 90 -10 q30 20 10 60 q-40 30 -90 10z M440 300 q60 -20 90 20 q-10 60 -70 70 q-40 -30 -20 -90z M330 380 q30 -10 50 20 q-20 30 -50 10z" fill="#c69a5b"/><g fill="#fff" opacity=".85"><ellipse cx="200" cy="200" rx="80" ry="22"/><ellipse cx="620" cy="160" rx="90" ry="24"/></g>',
+    '<rect width="800" height="450" fill="#7cc4ee"/><rect y="230" width="800" height="220" fill="#2c7fc0"/><path d="M0 260 q100 -20 200 0 t200 0 t200 0 t200 0 v20 h-800z" fill="#3a92d1"/><path d="M40 230 q80 -60 170 -20 q40 30 -10 40 z" fill="#c69a5b"/><path d="M600 230 q70 -40 160 -10 l0 20z" fill="#d1a866"/><g fill="#fff" opacity=".9"><ellipse cx="200" cy="80" rx="70" ry="18"/><ellipse cx="560" cy="110" rx="90" ry="22"/></g>',
+    '<rect width="800" height="450" fill="#9bd3f2"/><path d="M0 300 L150 210 L650 210 L800 300 V450 H0Z" fill="#c4935a"/><path d="M150 210 L650 210 L640 225 L160 225Z" fill="#d8ab6e"/><rect y="300" width="800" height="150" fill="#e3c08a"/><g fill="#8a6a3d" opacity=".5"><rect x="300" y="190" width="30" height="20"/><rect x="340" y="185" width="22" height="25"/><rect x="380" y="192" width="40" height="18"/><rect x="430" y="180" width="18" height="30"/></g><g fill="#fff" opacity=".9"><ellipse cx="160" cy="80" rx="80" ry="20"/><ellipse cx="640" cy="60" rx="70" ry="18"/></g>',
+    '<rect width="800" height="450" fill="#a9dcf5"/><rect x="0" y="250" width="320" height="200" fill="#2f8fd1"/><path d="M320 250 q30 30 0 200 h480 v-200z" fill="#e2c38c"/><path d="M450 250 q60 80 40 200 h60 q10 -120 -50 -200z" fill="#5fb3a0"/><g fill="#2f7a3d"><circle cx="420" cy="300" r="16"/><circle cx="580" cy="320" r="18"/><circle cx="600" cy="280" r="14"/></g><g fill="#fff"><rect x="640" y="270" width="40" height="34"/><rect x="690" y="280" width="34" height="24"/><rect x="360" y="280" width="30" height="26"/></g><g fill="#c0574a"><path d="M636 270 l24 -16 l24 16z"/><path d="M686 280 l21 -14 l21 14z"/><path d="M356 280 l19 -12 l19 12z"/></g><path d="M0 260 q80 -10 160 0 t160 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>',
+    '<rect width="800" height="450" fill="#7f97a8"/><g stroke="#cfe3ef" stroke-width="2" opacity=".7"><line x1="60" y1="0" x2="40" y2="60"/><line x1="200" y1="20" x2="180" y2="80"/><line x1="340" y1="0" x2="320" y2="60"/><line x1="500" y1="30" x2="480" y2="90"/><line x1="650" y1="0" x2="630" y2="60"/><line x1="760" y1="40" x2="740" y2="100"/></g><g fill="#5d6f7d"><ellipse cx="200" cy="50" rx="140" ry="36"/><ellipse cx="560" cy="40" rx="160" ry="40"/></g><path d="M0 280 L800 280 V450 H0Z" fill="#d9b47a"/><path d="M300 280 q80 40 60 170 h120 q-10 -120 60 -170z" fill="#3a86c4"/><path d="M340 300 q40 40 30 150" stroke="#9fd0f0" stroke-width="4" fill="none"/><g fill="#555"><rect x="120" y="300" width="70" height="30" rx="8"/><circle cx="135" cy="334" r="9"/><circle cx="175" cy="334" r="9"/></g><text x="560" y="340" font-size="40">⛔</text>',
+    '<rect width="800" height="450" fill="#ffd9a8"/><circle cx="650" cy="110" r="50" fill="#ffb347"/><path d="M0 330 L800 330 V450 H0Z" fill="#e8c48e"/><g fill="#6c7a89"><rect x="250" y="190" width="40" height="140"/><rect x="300" y="160" width="50" height="170"/><rect x="360" y="120" width="34" height="210"/><path d="M360 120 l17 -40 l17 40z"/><rect x="405" y="200" width="60" height="130"/><rect x="475" y="170" width="44" height="160"/></g><g fill="#2f7a3d"><circle cx="160" cy="320" r="16"/><circle cx="600" cy="320" r="18"/></g><text x="330" y="420" font-size="34" fill="#7a4a1d" font-family="Arial">📍 الرياض</text>'
+  ];
+
+  // ---- build ----
+  function buildTrack(){
+    var t=$("track"); t.innerHTML="";
+    Q.forEach(function(_,k){
+      var d=document.createElement("div"); d.className="dot"; d.textContent=k+1;
+      if(results[k]) d.className+=" "+results[k];
+      else if(k===i && !$("qCard").classList.contains("hidden")) d.className+=" now";
+      t.appendChild(d);
+    });
+  }
+  function buildTeams(){
+    var w=$("teams"); w.innerHTML="";
+    TEAMS.forEach(function(n,k){
+      var b=document.createElement("button"); b.className="team"+(awaitingStar?" pick":"");
+      b.innerHTML='<span>'+n+'</span><span class="stars">'+("⭐".repeat(stars[k])||"—")+'</span>';
+      b.onclick=function(){ if(!awaitingStar) return; stars[k]++; awaitingStar=false; ding(); buildTeams(); };
+      w.appendChild(b);
+    });
+    $("teamHint").textContent = awaitingStar ? "👈 انقري فريق الطالبة التي أجابت لتأخذ نجمة." : "بعد الإجابة الصحيحة: انقري فريق الطالبة لتأخذ نجمة.";
+  }
+  function setScene(k){
+    $("bg").innerHTML=SCENES[k];
+    $("explorer").style.top=TOPS[k];
+    if(k<Q.length){ $("place").textContent=Q[k].place; $("alt").textContent=Q[k].alt; }
+    else { $("place").textContent="الرياض 📍"; $("alt").textContent="هبطت بسلام ✔"; }
+  }
+
+  function show(k){
+    i=k; tries=0; sel=[]; done=false; stopTimer();
+    var d=Q[k];
+    $("qText").textContent=d.q;
+    $("goal").textContent=d.goal;
+    var o=$("opts"); o.innerHTML="";
+    var L=["أ","ب","ج"];
+    d.opts.forEach(function(txt,j){
+      var b=document.createElement("button"); b.className="opt"; b.dataset.j=j;
+      b.innerHTML='<span class="k">'+L[j]+'</span><span>'+txt+'</span>';
+      b.onclick=function(){ choose(j); };
+      o.appendChild(b);
+    });
+    $("fb").className="fb"; $("fb").textContent="";
+    $("confirmBtn").hidden=!d.multi;
+    $("nextBtn").hidden=true;
+    $("nextBtn").textContent = k===Q.length-1 ? "اهبطي في الرياض 🪂" : "اهبطي ⬇️";
+    setScene(k); buildTrack();
+  }
+
+  function btns(){ return Array.prototype.slice.call(document.querySelectorAll(".opt")); }
+
+  function choose(j){
+    if(done) return;
+    var d=Q[i];
+    if(d.multi){
+      var p=sel.indexOf(j); if(p>-1) sel.splice(p,1); else sel.push(j);
+      btns().forEach(function(b,k){ b.classList.toggle("sel", sel.indexOf(k)>-1); });
+      return;
+    }
+    judge([j]);
+  }
+
+  function judge(pick){
+    var d=Q[i], b=btns();
+    var correct = pick.length===d.ans.length && pick.every(function(x){return d.ans.indexOf(x)>-1});
+    if(correct){ finish(true); return; }
+    // multi: partly right (only correct ones, but not all)
+    var allGood = pick.length>0 && pick.every(function(x){return d.ans.indexOf(x)>-1});
+    tries++;
+    var wrongOne = pick.filter(function(x){return d.ans.indexOf(x)<0})[0];
+    var msg;
+    if(d.multi && allGood){ tries--; fb("💡 "+d.part,"ok"); return; }
+    else if(d.multi && pick.length===0){ tries--; fb("💡 اختاري قارتين ثم انقري تأكيد.","ok"); return; }
+    else { msg=d.hints[wrongOne!==undefined?wrongOne:pick[0]] || "حاولي مرة أخرى."; }
+    if(wrongOne!==undefined){ var el=b[wrongOne]; el.classList.add("wrong","shake"); setTimeout(function(){el.classList.remove("shake")},500); noSnd(); }
+    fb("✘ "+msg,"no");
+    if(tries>=2) finish(false);
+  }
+
+  function finish(gold){
+    done=true; stopTimer();
+    var d=Q[i];
+    btns().forEach(function(b,k){
+      b.disabled=true; b.classList.remove("sel");
+      if(d.ans.indexOf(k)>-1){ b.classList.remove("wrong"); b.classList.add("right"); b.querySelector(".k").textContent="✔"; }
+    });
+    results[i]= gold ? "gold" : "silver";
+    if(gold){ okSnd(); fb("✔ "+d.ok+"  🥇 ختم ذهبي!","ok"); awaitingStar=true; }
+    else { fb("✔ الإجابة الصحيحة ظاهرة الآن. "+d.ok.replace(/^صحيح! /,"")+"  🥈 ختم فضي","ok"); }
+    $("confirmBtn").hidden=true; $("nextBtn").hidden=false;
+    buildTrack(); buildTeams();
+  }
+
+  function fb(t,cls){ var f=$("fb"); f.textContent=t; f.className="fb show "+cls; }
+
+  function next(){
+    awaitingStar=false; buildTeams();
+    if(i<Q.length-1){ show(i+1); }
+    else { end(); }
+  }
+
+  function end(){
+    stopTimer();
+    $("qCard").classList.add("hidden"); $("endCard").classList.remove("hidden");
+    setScene(5); buildTrack(); endSnd();
+    var s=$("stamps"); s.innerHTML="";
+    Q.forEach(function(d,k){
+      var e=document.createElement("div"); e.className="stamp "+(results[k]||"silver");
+      e.textContent=(results[k]==="gold"?"🥇 ":"🥈 ")+d.stamp; s.appendChild(e);
+    });
+    var max=Math.max.apply(null,stars);
+    var win=TEAMS.filter(function(_,k){return stars[k]===max && max>0});
+    $("winner").textContent = win.length ? "🏆 أكثر النجوم: "+win.join(" و") : "أنتنّ مستكشفات ماهرات! 🌍";
+  }
+
+  // ---- timer (30s, sound at end) ----
+  function startTimer(){
+    stopTimer(); var left=30; $("timer").textContent="⏱️ "+left;
+    tId=setInterval(function(){ left--; $("timer").textContent="⏱️ "+left; if(left<=0){ stopTimer(); $("timer").textContent="⏱️ انتهى الوقت!"; ding(); } },1000);
+  }
+  function stopTimer(){ if(tId){clearInterval(tId); tId=null;} $("timer").textContent=""; }
+
+  // ---- wire ----
+  $("startBtn").onclick=function(){ $("startCard").classList.add("hidden"); $("qCard").classList.remove("hidden"); show(0); };
+  $("confirmBtn").onclick=function(){ if(!done) judge(sel.slice()); };
+  $("nextBtn").onclick=next;
+  $("timerBtn").onclick=startTimer;
+  $("againBtn").onclick=function(){ results=[]; stars=[0,0,0,0]; awaitingStar=false; $("endCard").classList.add("hidden"); $("startCard").classList.remove("hidden"); setScene(0); $("explorer").style.top=TOPS[0]; buildTrack(); buildTeams(); };
+  $("soundBtn").onclick=function(){ sound=!sound; this.textContent=sound?"🔊":"🔇"; };
+  document.addEventListener("keydown",function(e){
+    if($("qCard").classList.contains("hidden")) return;
+    if(["1","2","3"].indexOf(e.key)>-1){ var b=btns()[+e.key-1]; if(b && !b.disabled) choose(+e.key-1); }
+    else if(e.key==="Enter"){ if(!$("confirmBtn").hidden) judge(sel.slice()); }
+    else if(e.key==="n"||e.key==="N"||e.key==="ى"){ if(done) next(); }
+  });
+
+  setScene(0); buildTrack(); buildTeams();
+})();
+</script>
+</body>
+</html>
