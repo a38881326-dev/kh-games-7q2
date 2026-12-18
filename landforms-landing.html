@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>هبوط المستكشفة</title>
 <meta name="robots" content="noindex, nofollow">
+<title>رحلة سهم إلى الرياض</title>
 <style>
 :root{
   --sky1:#bfe6ff; --sky2:#eaf7ff; --ink:#1c2a35; --muted:#4f6170;
@@ -30,11 +30,14 @@ button{font-family:inherit;cursor:pointer}
 /* stage */
 .stage{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;flex:1}
 .scene{position:relative;border-radius:24px;overflow:hidden;min-height:250px;background:#9fd3f5;box-shadow:0 6px 24px rgba(0,60,100,.15)}
-.scene svg.bg{position:absolute;inset:0;width:100%;height:100%}
-.explorer{position:absolute;left:50%;width:120px;transform:translateX(-50%);transition:top 1.2s cubic-bezier(.4,1.4,.5,1)}
-.explorer svg{width:100%;height:auto;animation:sway 3s ease-in-out infinite;transform-origin:50% 0}
-@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-.place{position:absolute;bottom:12px;right:12px;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 16px;font-weight:700;font-size:clamp(15px,1.8vw,20px)}
+.scene .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s}
+.rail{position:absolute;left:4%;right:4%;bottom:14px;height:10px;border-radius:6px;background:rgba(18,63,51,.75);box-shadow:0 0 0 3px rgba(255,248,234,.8)}
+.stn{position:absolute;bottom:8px;width:22px;height:22px;margin-right:-11px;border-radius:50%;background:#fff8ea;border:4px solid #1e7a55}
+.stn.gold{background:#e3a72f}.stn.silver{background:#a9b4bd}
+.sahm{position:absolute;bottom:22px;width:clamp(110px,17vw,190px);margin-right:calc(clamp(110px,17vw,190px) / -2);transition:right 1.4s cubic-bezier(.4,1.3,.5,1);filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.sahm img{width:100%;height:auto;display:block;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.place{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 16px;font-weight:700;font-size:clamp(15px,1.8vw,20px)}
 .alt{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.45);color:#fff;border-radius:12px;padding:4px 12px;font-size:15px}
 
 .side{display:flex;flex-direction:column;gap:10px}
@@ -95,36 +98,18 @@ button{font-family:inherit;cursor:pointer}
 <body>
 <div class="app">
   <div class="top">
-    <div class="title">🪂 هبوط المستكشفة</div>
+    <div class="title">🚂 رحلة سهم إلى الرياض</div>
     <div class="track" id="track" aria-label="المحطات"></div>
     <button class="icon-btn" id="soundBtn" aria-label="الصوت" title="الصوت">🔊</button>
   </div>
 
   <div class="stage">
     <div class="scene" id="scene" aria-hidden="true">
-      <svg class="bg" id="bg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice"></svg>
-      <div class="alt" id="alt">الارتفاع: عالٍ جدًا ☁️</div>
-      <div class="explorer" id="explorer" style="top:4%">
-        <svg viewBox="0 0 120 170">
-          <path d="M8 52 Q60 -14 112 52 Q98 44 86 52 Q73 42 60 52 Q47 42 34 52 Q22 44 8 52Z" fill="#ff7a59"/>
-          <path d="M34 52 Q47 42 60 52 Q73 42 86 52" fill="none" stroke="#fff" stroke-width="3"/>
-          <path d="M8 52 Q60 -14 112 52" fill="none" stroke="#e85d3c" stroke-width="2"/>
-          <line x1="12" y1="52" x2="52" y2="104" stroke="#555" stroke-width="1.6"/>
-          <line x1="108" y1="52" x2="68" y2="104" stroke="#555" stroke-width="1.6"/>
-          <line x1="60" y1="52" x2="60" y2="98" stroke="#555" stroke-width="1.6"/>
-          <!-- girl -->
-          <path d="M44 128 Q60 96 76 128 L80 160 L40 160Z" fill="#2f6fb3"/>
-          <circle cx="60" cy="106" r="15" fill="#6b4a8c"/>
-          <ellipse cx="60" cy="109" rx="10" ry="11" fill="#f3c9a5"/>
-          <circle cx="56" cy="108" r="1.6" fill="#333"/><circle cx="64" cy="108" r="1.6" fill="#333"/>
-          <path d="M56 113 Q60 116 64 113" stroke="#c0574a" stroke-width="1.6" fill="none"/>
-          <rect x="54" y="90" width="12" height="6" rx="2" fill="#f2b705"/>
-          <circle cx="60" cy="93" r="2.6" fill="#fff"/>
-          <path d="M44 130 L34 112" stroke="#f3c9a5" stroke-width="5" stroke-linecap="round"/>
-          <path d="M76 130 L86 112" stroke="#f3c9a5" stroke-width="5" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div class="place" id="place">فوق الغيوم</div>
+      <img class="bg" id="bg" alt="">
+      <div class="alt" id="alt">المحطة 1 من 5</div>
+      <div class="rail" id="rail"></div>
+      <div class="sahm" id="sahm" style="right:4%"><img id="sahmImg" src="landforms-img/sahm-go.webp" alt=""></div>
+      <div class="place" id="place">الكوكب الأزرق</div>
     </div>
 
     <div class="side">
@@ -141,9 +126,9 @@ button{font-family:inherit;cursor:pointer}
 
   <!-- start -->
   <section class="qcard hero" id="startCard">
-    <h1>🪂 هبوط المستكشفة</h1>
-    <p>من فوق الغيوم… إلى الرياض! كل إجابة صحيحة تُنزل المستكشفة محطة.</p>
-    <div class="row"><button class="btn" id="startBtn">ابدئي الهبوط</button></div>
+    <h1>🚂 رحلة سهم إلى الرياض</h1>
+    <p>من الكوكب الأزرق… إلى الرياض! كل إجابة تُقرّب القطار «سهم» محطة.</p>
+    <div class="row"><button class="btn" id="startBtn">ابدئي الرحلة</button></div>
   </section>
 
   <!-- question -->
@@ -154,7 +139,7 @@ button{font-family:inherit;cursor:pointer}
     <div class="fb" id="fb" role="status" aria-live="polite"></div>
     <div class="row">
       <button class="btn" id="confirmBtn" hidden>تأكيد ✔</button>
-      <button class="btn" id="nextBtn" hidden>اهبطي ⬇️</button>
+      <button class="btn" id="nextBtn" hidden>المحطة التالية 🚂</button>
       <button class="btn alt2" id="timerBtn">⏱️ 30 ثانية</button>
       <span class="timer" id="timer"></span>
     </div>
@@ -162,7 +147,7 @@ button{font-family:inherit;cursor:pointer}
 
   <!-- end -->
   <section class="qcard hero hidden" id="endCard">
-    <h1>هبطت المستكشفة في الرياض! 🎉</h1>
+    <h1>وصل سهم إلى الرياض! 🎉</h1>
     <p>أختام الرحلة:</p>
     <div class="stamps" id="stamps"></div>
     <p id="winner"></p>
@@ -173,41 +158,45 @@ button{font-family:inherit;cursor:pointer}
 <script>
 (function(){
   // ---- data (from 02-basira-slides.md ش36) ----
-  var TEAMS = ["🎧 بلاغ من المستكشفة","👁️ ألبوم الزوم","✍️ لافتة محطتي","🏃‍♀️ المرشدة الصغيرة"];
+  var TEAMS = ["🎧 بلاغ من سهم","👁️ ألبوم الزوم","✍️ لافتة محطتي","🏃‍♀️ المرشدة الصغيرة"];
   var Q = [
-    {place:"فوق الغيوم: الكوكب الأزرق", alt:"الارتفاع: عالٍ جدًا ☁️", stamp:"الكوكب الأزرق",
+    {place:"🌍 الكوكب الأزرق", alt:"المحطة 1 من 5", stamp:"الكوكب الأزرق",
      q:"من أي شيء يتكون سطح الأرض؟",
      goal:"🎯 الهدف 1: تذكر قسمي سطح الأرض ونسبة كل منهما.",
      opts:["يابسة 71٪ وماء 29٪","يابسة 29٪ وماء 71٪","يابسة 50٪ وماء 50٪"], ans:[1],
      hints:["حاولي مرة أخرى: تذكّري لوحة المئة مربع… أيّ لون كان أكثر؟","","حاولي مرة أخرى: لو كانا متساويين لكان نصف الصورة أزرق ونصفها بني… هل كانت كذلك؟"],
      ok:"صحيح! اليابسة 29٪ والماء 71٪ من سطح الأرض (ص118)."},
-    {place:"فوق المحيط الهادي", alt:"الارتفاع: فوق المحيطات 🌊", stamp:"المحيط الهادي",
+    {place:"🌊 محطة المحيطات", alt:"المحطة 2 من 5", stamp:"المحيط الهادي",
      q:"اختاري القارتين اللتين تطلان على المحيط الهادي:",
      goal:"🎯 الهدف 2: تحدد القارات والمحيطات على خريطة العالم.",
      opts:["آسيا","إفريقيا","أستراليا"], ans:[0,2], multi:true,
      hints:["","حاولي مرة أخرى: إفريقيا بين المحيطين الأطلسي والهندي في خريطة ص119.",""],
      part:"أحسنتِ! وبقيت قارة أخرى في الخيارات…",
      ok:"صحيح! آسيا وأستراليا تطلان على المحيط الهادي (خريطة ص119)."},
-    {place:"فوق هضبة واسعة", alt:"الارتفاع: فوق اليابسة ⛰️", stamp:"الهضبة",
+    {place:"⛰️ محطة الهضبة", alt:"المحطة 3 من 5", stamp:"الهضبة",
      q:"أرض مرتفعة قليلًا وواسعة ومنبسطة، ما اسمها؟",
      goal:"🎯 الهدف 3: تميّز بين أشكال سطح الأرض الطبيعية.",
      opts:["جبل","هضبة","سهل"], ans:[1],
      hints:["حاولي مرة أخرى: الجبل كتلة صخرية مرتفعة ولها قمة… هل في الوصف قمة؟","","حاولي مرة أخرى: السهل واسع ومنبسط… لكن هل هو مرتفع؟"],
      ok:"صحيح! الهضبة أرض مرتفعة قليلًا وواسعة ومنبسطة (ص120). والرياض عليها!"},
-    {place:"فوق الساحل والوادي", alt:"الارتفاع: قريبة من الأرض 🏘️", stamp:"الساحل",
+    {place:"🏘️ محطة الساحل", alt:"المحطة 4 من 5", stamp:"الساحل",
      q:"لماذا يكثر السكان في المناطق الساحلية وقرب الأودية؟",
      goal:"🎯 الهدف 4: تستنتج سبب زيادة السكان في أماكن وقلتهم في أخرى.",
      opts:["لتوفر الماء","لأنها مرتفعة جدًا","لأنها قليلة النبات"], ans:[0],
      hints:["","حاولي مرة أخرى: أعالي الجبال يقل فيها السكان (ص120)… فهل الارتفاع هو السبب؟","حاولي مرة أخرى: قلة النبات صفة الصحراء، والصحراء يقل فيها السكان."],
      ok:"صحيح! يكثر السكان قرب الماء: في المناطق الساحلية وقرب الأودية ومنابع المياه (ص120)."},
-    {place:"قرب وادٍ تحت المطر", alt:"الارتفاع: الهبوط الآن 🌧️", stamp:"السلامة",
+    {place:"🌧️ محطة الوادي", alt:"المحطة 5 من 5", stamp:"السلامة",
      q:"نزل المطر وأنتِ في البر قرب وادٍ. ماذا تفعلين؟",
      goal:"💚 الهدف القيمي: تحرص على سلامتها عند الأودية والصحاري.",
      opts:["أعبر الوادي بسرعة","أبتعد عن الوادي وأنتظر","أتجول وحدي في الصحراء"], ans:[1],
      hints:["حاولي مرة أخرى: الوادي تجري فيه مياه الأمطار… هل عبوره آمن الآن؟","","حاولي مرة أخرى: لا نتجول في الصحراء إلا مع رفقاء أو عند معرفة الطريق (ص122)."],
      ok:"صحيح! واجبنا الابتعاد عن الأودية عند نزول المطر (للاطلاع ص122)."}
   ];
-  var TOPS = ["4%","14%","26%","38%","48%","calc(76% - 160px)"];
+  var POS = ["13%","31%","50%","68%","87%","87%"];
+  var BG = ["z5-planet","s15-land-sea","lf-plateau","lf-coast","s27-rain-wadi","z7-riyadh"];
+  var POSE = {go:"sahm-go", rain:"sahm-umbrella", yay:"sahm-cheer", oops:"sahm-surprised"};
+  function pose(n){ $("sahmImg").src="landforms-img/"+POSE[n]+".webp"; }
+  BG.concat(["sahm-umbrella","sahm-cheer","sahm-surprised"]).forEach(function(n){ var im=new Image(); im.src="landforms-img/"+n+".webp"; });
 
   // ---- state ----
   var i=0, tries=0, sel=[], done=false, results=[], stars=[0,0,0,0], awaitingStar=false, sound=true, tId=null;
@@ -230,16 +219,6 @@ button{font-family:inherit;cursor:pointer}
   }
   var okSnd=function(){beep([523,659,784],.13)}, noSnd=function(){beep([300,220],.16)}, endSnd=function(){beep([523,659,784,1046],.18)}, ding=function(){beep([880,880,660],.22)};
 
-  // ---- scenes (simple SVG drawings) ----
-  var SCENES=[
-    '<rect width="800" height="450" fill="#1b2d55"/><g fill="#fff" opacity=".8"><circle cx="80" cy="60" r="2"/><circle cx="700" cy="90" r="2"/><circle cx="620" cy="30" r="1.5"/><circle cx="160" cy="140" r="1.5"/><circle cx="740" cy="200" r="2"/><circle cx="40" cy="260" r="1.5"/></g><circle cx="400" cy="330" r="190" fill="#2f8fd1"/><path d="M300 230 q40 -30 90 -10 q30 20 10 60 q-40 30 -90 10z M440 300 q60 -20 90 20 q-10 60 -70 70 q-40 -30 -20 -90z M330 380 q30 -10 50 20 q-20 30 -50 10z" fill="#c69a5b"/><g fill="#fff" opacity=".85"><ellipse cx="200" cy="200" rx="80" ry="22"/><ellipse cx="620" cy="160" rx="90" ry="24"/></g>',
-    '<rect width="800" height="450" fill="#7cc4ee"/><rect y="230" width="800" height="220" fill="#2c7fc0"/><path d="M0 260 q100 -20 200 0 t200 0 t200 0 t200 0 v20 h-800z" fill="#3a92d1"/><path d="M40 230 q80 -60 170 -20 q40 30 -10 40 z" fill="#c69a5b"/><path d="M600 230 q70 -40 160 -10 l0 20z" fill="#d1a866"/><g fill="#fff" opacity=".9"><ellipse cx="200" cy="80" rx="70" ry="18"/><ellipse cx="560" cy="110" rx="90" ry="22"/></g>',
-    '<rect width="800" height="450" fill="#9bd3f2"/><path d="M0 300 L150 210 L650 210 L800 300 V450 H0Z" fill="#c4935a"/><path d="M150 210 L650 210 L640 225 L160 225Z" fill="#d8ab6e"/><rect y="300" width="800" height="150" fill="#e3c08a"/><g fill="#8a6a3d" opacity=".5"><rect x="300" y="190" width="30" height="20"/><rect x="340" y="185" width="22" height="25"/><rect x="380" y="192" width="40" height="18"/><rect x="430" y="180" width="18" height="30"/></g><g fill="#fff" opacity=".9"><ellipse cx="160" cy="80" rx="80" ry="20"/><ellipse cx="640" cy="60" rx="70" ry="18"/></g>',
-    '<rect width="800" height="450" fill="#a9dcf5"/><rect x="0" y="250" width="320" height="200" fill="#2f8fd1"/><path d="M320 250 q30 30 0 200 h480 v-200z" fill="#e2c38c"/><path d="M450 250 q60 80 40 200 h60 q10 -120 -50 -200z" fill="#5fb3a0"/><g fill="#2f7a3d"><circle cx="420" cy="300" r="16"/><circle cx="580" cy="320" r="18"/><circle cx="600" cy="280" r="14"/></g><g fill="#fff"><rect x="640" y="270" width="40" height="34"/><rect x="690" y="280" width="34" height="24"/><rect x="360" y="280" width="30" height="26"/></g><g fill="#c0574a"><path d="M636 270 l24 -16 l24 16z"/><path d="M686 280 l21 -14 l21 14z"/><path d="M356 280 l19 -12 l19 12z"/></g><path d="M0 260 q80 -10 160 0 t160 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>',
-    '<rect width="800" height="450" fill="#7f97a8"/><g stroke="#cfe3ef" stroke-width="2" opacity=".7"><line x1="60" y1="0" x2="40" y2="60"/><line x1="200" y1="20" x2="180" y2="80"/><line x1="340" y1="0" x2="320" y2="60"/><line x1="500" y1="30" x2="480" y2="90"/><line x1="650" y1="0" x2="630" y2="60"/><line x1="760" y1="40" x2="740" y2="100"/></g><g fill="#5d6f7d"><ellipse cx="200" cy="50" rx="140" ry="36"/><ellipse cx="560" cy="40" rx="160" ry="40"/></g><path d="M0 280 L800 280 V450 H0Z" fill="#d9b47a"/><path d="M300 280 q80 40 60 170 h120 q-10 -120 60 -170z" fill="#3a86c4"/><path d="M340 300 q40 40 30 150" stroke="#9fd0f0" stroke-width="4" fill="none"/><g fill="#555"><rect x="120" y="300" width="70" height="30" rx="8"/><circle cx="135" cy="334" r="9"/><circle cx="175" cy="334" r="9"/></g><text x="560" y="340" font-size="40">⛔</text>',
-    '<rect width="800" height="450" fill="#ffd9a8"/><circle cx="650" cy="110" r="50" fill="#ffb347"/><path d="M0 330 L800 330 V450 H0Z" fill="#e8c48e"/><g fill="#6c7a89"><rect x="250" y="190" width="40" height="140"/><rect x="300" y="160" width="50" height="170"/><rect x="360" y="120" width="34" height="210"/><path d="M360 120 l17 -40 l17 40z"/><rect x="405" y="200" width="60" height="130"/><rect x="475" y="170" width="44" height="160"/></g><g fill="#2f7a3d"><circle cx="160" cy="320" r="16"/><circle cx="600" cy="320" r="18"/></g><text x="330" y="420" font-size="34" fill="#7a4a1d" font-family="Arial">📍 الرياض</text>'
-  ];
-
   // ---- build ----
   function buildTrack(){
     var t=$("track"); t.innerHTML="";
@@ -261,10 +240,13 @@ button{font-family:inherit;cursor:pointer}
     $("teamHint").textContent = awaitingStar ? "👈 انقري فريق الطالبة التي أجابت لتأخذ نجمة." : "بعد الإجابة الصحيحة: انقري فريق الطالبة لتأخذ نجمة.";
   }
   function setScene(k){
-    $("bg").innerHTML=SCENES[k];
-    $("explorer").style.top=TOPS[k];
+    $("bg").src="landforms-img/"+BG[k]+".webp";
+    $("sahm").style.right=POS[k];
+    pose(k===Q.length ? "yay" : (k===4 ? "rain" : "go"));
+    var r=$("rail"); r.innerHTML="";
+    Q.forEach(function(_,m){ var d=document.createElement("div"); d.className="stn"+(results[m]?" "+results[m]:""); d.style.right=(m*(100/Q.length)+100/Q.length/2)+"%"; r.appendChild(d); });
     if(k<Q.length){ $("place").textContent=Q[k].place; $("alt").textContent=Q[k].alt; }
-    else { $("place").textContent="الرياض 📍"; $("alt").textContent="هبطت بسلام ✔"; }
+    else { $("place").textContent="📍 الرياض"; $("alt").textContent="وصلنا بسلام ✔"; }
   }
 
   function show(k){
@@ -283,7 +265,7 @@ button{font-family:inherit;cursor:pointer}
     $("fb").className="fb"; $("fb").textContent="";
     $("confirmBtn").hidden=!d.multi;
     $("nextBtn").hidden=true;
-    $("nextBtn").textContent = k===Q.length-1 ? "اهبطي في الرياض 🪂" : "اهبطي ⬇️";
+    $("nextBtn").textContent = k===Q.length-1 ? "إلى الرياض 🚂" : "المحطة التالية 🚂";
     setScene(k); buildTrack();
   }
 
@@ -312,7 +294,7 @@ button{font-family:inherit;cursor:pointer}
     if(d.multi && allGood){ tries--; fb("💡 "+d.part,"ok"); return; }
     else if(d.multi && pick.length===0){ tries--; fb("💡 اختاري قارتين ثم انقري تأكيد.","ok"); return; }
     else { msg=d.hints[wrongOne!==undefined?wrongOne:pick[0]] || "حاولي مرة أخرى."; }
-    if(wrongOne!==undefined){ var el=b[wrongOne]; el.classList.add("wrong","shake"); setTimeout(function(){el.classList.remove("shake")},500); noSnd(); }
+    if(wrongOne!==undefined){ pose("oops"); var el=b[wrongOne]; el.classList.add("wrong","shake"); setTimeout(function(){el.classList.remove("shake")},500); noSnd(); }
     fb("✘ "+msg,"no");
     if(tries>=2) finish(false);
   }
@@ -325,6 +307,7 @@ button{font-family:inherit;cursor:pointer}
       if(d.ans.indexOf(k)>-1){ b.classList.remove("wrong"); b.classList.add("right"); b.querySelector(".k").textContent="✔"; }
     });
     results[i]= gold ? "gold" : "silver";
+    pose("yay");
     if(gold){ okSnd(); fb("✔ "+d.ok+"  🥇 ختم ذهبي!","ok"); awaitingStar=true; }
     else { fb("✔ الإجابة الصحيحة ظاهرة الآن. "+d.ok.replace(/^صحيح! /,"")+"  🥈 ختم فضي","ok"); }
     $("confirmBtn").hidden=true; $("nextBtn").hidden=false;
@@ -365,7 +348,7 @@ button{font-family:inherit;cursor:pointer}
   $("confirmBtn").onclick=function(){ if(!done) judge(sel.slice()); };
   $("nextBtn").onclick=next;
   $("timerBtn").onclick=startTimer;
-  $("againBtn").onclick=function(){ results=[]; stars=[0,0,0,0]; awaitingStar=false; $("endCard").classList.add("hidden"); $("startCard").classList.remove("hidden"); setScene(0); $("explorer").style.top=TOPS[0]; buildTrack(); buildTeams(); };
+  $("againBtn").onclick=function(){ results=[]; stars=[0,0,0,0]; awaitingStar=false; $("endCard").classList.add("hidden"); $("startCard").classList.remove("hidden"); setScene(0); buildTrack(); buildTeams(); };
   $("soundBtn").onclick=function(){ sound=!sound; this.textContent=sound?"🔊":"🔇"; };
   document.addEventListener("keydown",function(e){
     if($("qCard").classList.contains("hidden")) return;
